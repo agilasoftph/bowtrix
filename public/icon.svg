@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Orange background matching the uploaded icon -->
+  <rect width="512" height="512" fill="#f97316"/>
+
+  <!-- Bow limb (curved arc, rotated ~45deg like the image) -->
+  <path d="M 110 110 Q 30 256 110 402 Q 200 480 290 410 Q 440 310 420 150 Q 400 50 260 70 Q 150 80 110 110 Z" fill="none" stroke="white" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Bowstring (diagonal) -->
+  <line x1="130" y1="385" x2="385" y2="130" stroke="white" stroke-width="14" stroke-linecap="round"/>
+
+  <!-- Arrow shaft (diagonal matching bow orientation) -->
+  <line x1="145" y1="370" x2="370" y2="145" stroke="white" stroke-width="20" stroke-linecap="round"/>
+
+  <!-- Arrowhead -->
+  <polygon points="370,145 320,148 348,176" fill="white"/>
+  <!-- Second arrowhead tip lines -->
+  <line x1="370" y1="145" x2="330" y2="130" stroke="white" stroke-width="18" stroke-linecap="round"/>
+  <line x1="370" y1="145" x2="383" y2="185" stroke="white" stroke-width="18" stroke-linecap="round"/>
+
+  <!-- Nock / fletching end -->
+  <rect x="128" y="355" width="28" height="22" rx="3" fill="white" transform="rotate(45 142 366)"/>
+</svg>
