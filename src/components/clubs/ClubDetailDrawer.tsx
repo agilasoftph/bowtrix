@@ -644,8 +644,9 @@ export default function ClubDetailDrawer({ club, memberStatus, isOwnerOrAdmin, o
   }
 
   async function updateMemberStatus(memberId: string, status: 'approved' | 'rejected') {
-    await supabase.from('club_members').update({ status }).eq('id', memberId);
-    setMembers(ms => ms.map(m => m.id === memberId ? { ...m, status } : m));
+    const changes = status === 'approved' ? { status, role: 'member' as const } : { status };
+    await supabase.from('club_members').update(changes).eq('id', memberId);
+    setMembers(ms => ms.map(m => m.id === memberId ? { ...m, ...changes } : m));
     onMembershipChange();
   }
 
@@ -900,7 +901,10 @@ export default function ClubDetailDrawer({ club, memberStatus, isOwnerOrAdmin, o
                           <AvatarUI src={m.profile?.avatar_url} name={m.profile?.full_name || m.profile?.username || '?'} size="sm" />
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium text-gray-900 dark:text-white truncate">{m.profile?.full_name || m.profile?.username}</p>
-                            <p className="text-xs text-gray-400 dark:text-stone-500">@{m.profile?.username}</p>
+                            <p className="text-xs text-gray-400 dark:text-stone-500">
+                              @{m.profile?.username}
+                              {m.role !== 'member' && <span className="capitalize"> · requested {m.role}</span>}
+                            </p>
                           </div>
                           <div className="flex gap-1.5 shrink-0">
                             <button onClick={() => updateMemberStatus(m.id, 'approved')}
