@@ -60,3 +60,27 @@ export async function uploadPostImage(file: File, userId: string): Promise<strin
   const { data } = supabase.storage.from('post-images').getPublicUrl(path);
   return data.publicUrl;
 }
+
+const CLUB_POST_IMAGE_URL_TTL_SECONDS = 60 * 60;
+
+/** Uploads to the private club bucket and returns the object path, not a URL. */
+export async function uploadClubPostImage(file: File, userId: string): Promise<string> {
+  const compressed = await compressImage(file);
+  const ext = 'jpg';
+  const path = `${userId}/${Date.now()}.${ext}`;
+
+  const { error } = await supabase.storage
+    .from('club-post-images')
+    .upload(path, compressed, { contentType: 'image/jpeg', upsert: false });
+
+  if (error) throw error;
+  return path;
+}
+
+export async function getClubPostImageUrl(path: string): Promise<string | null> {
+  const { data, error } = await supabase.storage
+    .from('club-post-images')
+    .createSignedUrl(path, CLUB_POST_IMAGE_URL_TTL_SECONDS);
+  if (error || !data) return null;
+  return data.signedUrl;
+}

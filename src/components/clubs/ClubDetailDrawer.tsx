@@ -7,7 +7,7 @@ import FormModal from '../ui/FormModal';
 import AvatarUI from '../ui/Avatar';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import MentionInput, { RichContent, type Mention } from '../ui/MentionInput';
-import { uploadPostImage } from '../../lib/imageUpload';
+import { uploadClubPostImage, getClubPostImageUrl } from '../../lib/imageUpload';
 import { timeAgo } from '../../lib/utils';
 import type { Club, ClubMember, ClubPost, ClubMessage, PostType, ReactionType } from '../../lib/database.types';
 
@@ -187,10 +187,10 @@ function ComposePost({ clubId, onCreated }: { clubId: string; onCreated: () => v
     if (!content.trim() || !profile) return;
     setLoading(true);
 
-    let imageUrl = '';
+    let imagePath = '';
     if (imageFile) {
       setUploading(true);
-      try { imageUrl = await uploadPostImage(imageFile, profile.id); }
+      try { imagePath = await uploadClubPostImage(imageFile, profile.id); }
       catch { setUploading(false); setLoading(false); return; }
       setUploading(false);
     }
@@ -201,7 +201,7 @@ function ComposePost({ clubId, onCreated }: { clubId: string; onCreated: () => v
       content: content.trim(),
       post_type: postType,
       score_value: scoreValue ? Number(scoreValue) : null,
-      image_url: imageUrl,
+      image_path: imagePath,
       mentions,
     });
 
@@ -312,6 +312,17 @@ function ClubPostCard({ post, onUpdate }: { post: ClubPost; onUpdate: () => void
   const [commentLoading, setCommentLoading] = useState(false);
   const [comments, setComments] = useState<SimpleComment[]>([]);
   const [commentsFetched, setCommentsFetched] = useState(false);
+  const [imageSrc, setImageSrc] = useState<string | null>(post.image_path ? null : post.image_url || null);
+
+  useEffect(() => {
+    if (!post.image_path) {
+      setImageSrc(post.image_url || null);
+      return;
+    }
+    let cancelled = false;
+    getClubPostImageUrl(post.image_path).then(url => { if (!cancelled) setImageSrc(url); });
+    return () => { cancelled = true; };
+  }, [post.image_path, post.image_url]);
 
   const reactionRef = useRef<HTMLDivElement>(null);
   const hideReactionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -462,10 +473,10 @@ function ClubPostCard({ post, onUpdate }: { post: ClubPost; onUpdate: () => void
         </div>
 
         {/* Image */}
-        {post.image_url && (
+        {imageSrc && (
           <div className="mx-4 mb-2 rounded-xl overflow-hidden">
-            <img src={post.image_url} alt="" className="w-full max-h-72 object-cover cursor-zoom-in hover:opacity-95 transition-opacity"
-              onClick={() => setLightboxSrc(post.image_url)} />
+            <img src={imageSrc} alt="" className="w-full max-h-72 object-cover cursor-zoom-in hover:opacity-95 transition-opacity"
+              onClick={() => setLightboxSrc(imageSrc)} />
           </div>
         )}
 
