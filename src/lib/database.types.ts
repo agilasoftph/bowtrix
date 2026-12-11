@@ -188,6 +188,7 @@ export interface ClubPost {
   user_id: string;
   content: string;
   image_url: string;
+  image_path: string;
   post_type: PostType;
   score_value: number | null;
   mentions: { type: string; id: string; name: string; handle: string }[];
